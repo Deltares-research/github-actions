@@ -96,6 +96,7 @@ Commitizen and the lock-file update run from the directory containing `config-fi
 |-------|-------------|----------|---------|
 | `increment` | Version increment: `patch`, `minor`, or `major`. | **Yes** | — |
 | `github-token` | Token for the permission check, pushes, and the GitHub Release. | **Yes** | — |
+| `release-branch` | **Deprecated and ignored**; will be removed in a later release. Set `ref:` on `actions/checkout` instead. | No | — |
 | `prerelease-type` | `none`, `alpha`, `beta`, or `rc` (forwarded to `cz bump --prerelease`). | No | `none` |
 | `draft` | Create the GitHub release as a draft (`true`/`false`). | No | `false` |
 | `config-file` | Path to a Commitizen config (`pyproject.toml`) for monorepos. Empty = repo root. | No | `''` |

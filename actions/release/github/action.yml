@@ -2,6 +2,12 @@ name: 'Python Package Release'
 description: 'Complete automated release workflow for Python packages with version bumping, changelog generation, and GitHub release creation'
 
 inputs:
+  release-branch:
+    description: 'Deprecated and ignored. The checked-out branch is the release branch.'
+    required: false
+    deprecationMessage: >-
+      release-branch is ignored and will be removed in a later release. Delete it, and set `ref:`
+      on actions/checkout to choose the branch to release.
   increment:
     description: |
       Version increment type used by commitizen for semantic versioning. Required.
