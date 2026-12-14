@@ -112,7 +112,6 @@ gh workflow run test.release.integration.yml \
 The test workflows cover the following aspects of the release action:
 
 ### Inputs
-- ✅ `release-branch`: Tested in integration workflow
 - ✅ `major`, `minor`, `patch`: Tested in version-inputs job
 - ✅ `increment`: Logic tested (not directly used in current implementation)
 - ✅ `version`: Tested with various formats

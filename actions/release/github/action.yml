@@ -2,10 +2,6 @@ name: 'Python Package Release'
 description: 'Complete automated release workflow for Python packages with version bumping, changelog generation, and GitHub release creation'
 
 inputs:
-  release-branch:
-    description: 'Branch to create release from'
-    required: false
-    default: 'main'
   increment:
     description: |
       Version increment type used by commitizen for semantic versioning. Required.
