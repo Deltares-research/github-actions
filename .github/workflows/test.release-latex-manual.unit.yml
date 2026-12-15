@@ -659,6 +659,9 @@ jobs:
           markdown-input-dir: ''   # skip markdown->latex; this guard only compiles
           latex-template-token: ${{ secrets.LATEX_TEMPLATE_TOKEN }}
           upload-to-release: 'false'
+          # Distinct name so this job's PDF artifact does not collide with the
+          # e2e tier's 'LaTeX-Documentation' artifact in the same workflow run.
+          artifact-name: 'regression-guard-manual'
 
       - name: Verify the manual PDF was produced
         if: steps.tok.outputs.has == 'true'

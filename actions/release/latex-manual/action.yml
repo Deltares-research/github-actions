@@ -59,6 +59,14 @@ inputs:
     description: 'GitHub token for release uploads.'
     required: false
     default: ''
+  artifact-name:
+    description: |
+      Name of the workflow artifact the compiled PDFs are uploaded under.
+      Override this when the action runs more than once in the same workflow
+      run, so each invocation uploads under a distinct name instead of
+      colliding on the default.
+    required: false
+    default: 'LaTeX-Documentation'
 
 runs:
   using: 'composite'
@@ -277,7 +285,7 @@ runs:
       if: inputs.tex-files != ''
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        name: LaTeX-Documentation
+        name: ${{ inputs.artifact-name }}
         path: ${{ inputs.latex-output-dir }}/*.pdf
 
     # Resolve which release tag to upload to: the explicit release-tag input
