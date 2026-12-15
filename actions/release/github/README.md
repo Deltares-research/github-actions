@@ -47,6 +47,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0          # full history + tags are required
+          # The branch you check out here IS the release branch: the action bumps
+          # the version, lockfile and changelog, commits, and pushes to it. To
+          # release a non-default branch, start the run on it or set `ref:` to it
+          # (e.g. ref: develop).
 
       - name: Release
         uses: Deltares-research/github-actions/actions/release/github@github-release/v1.2.1
@@ -93,7 +97,7 @@ Commitizen and the lock-file update run from the directory containing `config-fi
 |-------|-------------|----------|---------|
 | `increment` | Version increment: `patch`, `minor`, or `major`. | **Yes** | — |
 | `github-token` | Token for the permission check, pushes, and the GitHub Release. | **Yes** | — |
-| `release-branch` | Branch to release from (used in messages/summary; check out this ref yourself). | No | `main` |
+| `release-branch` | **Deprecated and ignored**; will be removed in `github-release/v1.8.0`. Set `ref:` on `actions/checkout` instead. | No | — |
 | `prerelease-type` | `none`, `alpha`, `beta`, or `rc` (forwarded to `cz bump --prerelease`). | No | `none` |
 | `draft` | Create the GitHub release as a draft (`true`/`false`). | No | `false` |
 | `config-file` | Path to a Commitizen config (`pyproject.toml`) for monorepos. Empty = repo root. | No | `''` |
