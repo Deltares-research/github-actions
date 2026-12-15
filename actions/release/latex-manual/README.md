@@ -44,7 +44,7 @@ permissions:
   contents: write   # only needed if attaching PDFs to a release
 
 steps:
-  - uses: actions/checkout@v4
+  - uses: actions/checkout@v7
 ```
 
 You must provide **`latex-template-token`** — a secret with read access to `Deltares/LatexInstallation`
@@ -83,8 +83,8 @@ jobs:
   build-manuals:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: Deltares-research/github-actions/actions/release/latex-manual@latex/v1
+      - uses: actions/checkout@v7
+      - uses: Deltares-research/github-actions/actions/release/latex-manual@latex/v1.0.2
         with:
           markdown-input-dir: ''     # pure-LaTeX manual; skip conversion
           latex-output-dir: docs/end-user-docs
@@ -115,10 +115,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: echo "tag=$(gh api repos/${{ github.repository }}/releases --jq '.[0].tag_name')" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ steps.rel.outputs.tag }}
-      - uses: Deltares-research/github-actions/actions/release/latex-manual@latex/v1
+      - uses: Deltares-research/github-actions/actions/release/latex-manual@latex/v1.0.2
         with:
           markdown-input-dir: ''
           latex-output-dir: docs/end-user-docs
@@ -131,7 +131,7 @@ jobs:
 ### 3. Markdown → LaTeX → PDF
 
 ```yaml
-- uses: Deltares-research/github-actions/actions/release/latex-manual@latex/v1
+- uses: Deltares-research/github-actions/actions/release/latex-manual@latex/v1.0.2
   with:
     markdown-input-dir: docs/mkdocs/user_docs   # ddocs converts *.md → *.tex
     latex-output-dir: docs/end-user-docs/source
@@ -147,5 +147,5 @@ jobs:
   `backend=bibtex`. `biber` is not installed.
 - **ddocs is pinned** to a commit (the `0.2.0` release) via the single `DDOCS_REPO` constant in `action.yml`;
   bump that to upgrade.
-- Pin the action against the commit SHA behind `latex/v1` for security scanners — see the
+- Pin the action against the commit SHA behind `latex/v1.0.2` for security scanners — see the
   [repo README releases table](../../../README.md#latest-releases).
