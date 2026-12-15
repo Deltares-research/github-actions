@@ -1,0 +1,11 @@
+% Regression-guard fixture: a minimal document using the real Deltares manual
+% class. The latex-manual action fetches deltares_manual.cls (and its styles)
+% via `ddocs get-tex-template` from the internal Deltares/LatexInstallation
+% repo, then compiles this file. It exists to catch a future TeX Live / KOMA-
+% Script change (or a template regression) that breaks a real manual build on
+% ubuntu-latest before consumers hit it — e.g. issue #26, where caption loaded
+% before nomencl aborted with tocbasic "caption-code-by-class-deactivated".
+\documentclass{deltares_manual}
+\begin{document}
+Regression guard: the Deltares manual class compiles on this runner.
+\end{document}
