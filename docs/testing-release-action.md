@@ -112,15 +112,11 @@ gh workflow run test.release.integration.yml \
 The test workflows cover the following aspects of the release action:
 
 ### Inputs
-- ✅ `major`, `minor`, `patch`: Tested in version-inputs job
-- ✅ `increment`: Logic tested (not directly used in current implementation)
+- ✅ `increment`: Required; drives `cz bump --increment`
 - ✅ `version`: Tested with various formats
 - ✅ `python-version`: Tested with matrix strategy (3.12, 3.13)
 - ✅ `package-manager`: All three options tested (uv, poetry, pixi)
-- ✅ `dependency-groups`: Tested in all package manager scenarios
-- ✅ `poetry-extras`: Tested in poetry scenario
 - ✅ `github-token`: Used in all integration tests
-- ✅ `check-admin-permissions`: Tested with skip option
 - ✅ `build-wheel`: Tested with enable/disable
 
 ### Functionality

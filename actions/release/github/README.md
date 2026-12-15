@@ -49,7 +49,8 @@ jobs:
           fetch-depth: 0          # full history + tags are required
           # The branch you check out here IS the release branch: the action bumps
           # the version, lockfile and changelog, commits, and pushes to it. To
-          # release a non-default branch, set `ref:` to it (e.g. ref: develop).
+          # release a non-default branch, start the run on it or set `ref:` to it
+          # (e.g. ref: develop).
 
       - name: Release
         uses: Deltares-research/github-actions/actions/release/github@github-release/v1.2.1
