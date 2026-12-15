@@ -6,7 +6,7 @@ inputs:
     description: 'Deprecated and ignored. The checked-out branch is the release branch.'
     required: false
     deprecationMessage: >-
-      release-branch is ignored and will be removed in a later release. Delete it, and set `ref:`
+      release-branch is ignored and will be removed in github-release/v1.8.0. Delete it, and set `ref:`
       on actions/checkout to choose the branch to release.
   increment:
     description: |
