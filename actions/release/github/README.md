@@ -53,7 +53,7 @@ jobs:
           # (e.g. ref: develop).
 
       - name: Release
-        uses: Deltares-research/github-actions/actions/release/github@github-release/v1.2.1
+        uses: Deltares-research/github-actions/actions/release/github@github-release/v1.3.0
         with:
           increment: ${{ inputs.increment }}
           prerelease-type: ${{ inputs.prerelease-type }}
@@ -68,7 +68,7 @@ jobs:
 ### Pixi
 
 ```yaml
-- uses: Deltares-research/github-actions/actions/release/github@github-release/v1.2.1
+- uses: Deltares-research/github-actions/actions/release/github@github-release/v1.3.0
   with:
     increment: minor
     package-manager: pixi
@@ -81,7 +81,7 @@ jobs:
 ### Monorepo (package with its own `pyproject.toml`)
 
 ```yaml
-- uses: Deltares-research/github-actions/actions/release/github@github-release/v1.2.1
+- uses: Deltares-research/github-actions/actions/release/github@github-release/v1.3.0
   with:
     increment: patch
     config-file: packages/my-package/pyproject.toml
