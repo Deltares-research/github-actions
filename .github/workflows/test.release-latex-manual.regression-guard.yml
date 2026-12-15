@@ -30,6 +30,12 @@ on:
       - 'tests/data/release-latex-manual/deltares-manual/**'
       - '.github/workflows/test.release-latex-manual.regression-guard.yml'
 
+# Least privilege: the job only needs to read the repo (checkout). The style
+# fetch authenticates with LATEX_TEMPLATE_TOKEN, not GITHUB_TOKEN, and
+# upload-to-release is false, so no write scope is required.
+permissions:
+  contents: read
+
 jobs:
   real-manual-regression-guard:
     name: guard — real deltares_manual on ubuntu-latest
