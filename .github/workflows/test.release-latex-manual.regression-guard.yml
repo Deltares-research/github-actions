@@ -73,11 +73,27 @@ jobs:
       - name: Verify the manual PDF was produced
         if: steps.tok.outputs.has == 'true'
         run: |
-          # The PDF only exists if the real deltares_manual class compiled
-          # cleanly on this runner's TeX Live — the whole point of the guard.
-          test -f docs/end-user-docs/source/manual.pdf || {
-            echo "::error::manual.pdf not produced — the real deltares_manual build broke on ubuntu-latest (see issue #26 for the class of failure)."
-            ls -la docs/end-user-docs/source || true
+          dir=docs/end-user-docs/source
+          # Separate a style-fetch failure from a genuine compile regression.
+          # The action's get-tex-template step warns-and-continues on failure
+          # (action.yml), so a present-but-invalid token (PAT expiry, revoked
+          # access, a network blip) leaves deltares_manual.cls unfetched and
+          # the compile fails for a MISSING CLASS — which is an auth/infra
+          # problem, not the TeX Live / issue-#26 regression this guard exists
+          # to catch. The class lands directly in "$dir" (the compile cd's there
+          # and relies on the CWD; no TEXINPUTS is set), so its presence is the
+          # discriminator.
+          if [ ! -f "$dir/deltares_manual.cls" ]; then
+            echo "::error::deltares_manual.cls was not fetched — the style fetch from Deltares/LatexInstallation failed (check LATEX_TEMPLATE_TOKEN validity/access or network), NOT a compile regression."
+            ls -la "$dir" || true
+            exit 1
+          fi
+          # The class was fetched, so a missing PDF now means the real
+          # deltares_manual class failed to compile on this runner's TeX Live —
+          # the regression this guard is for.
+          test -f "$dir/manual.pdf" || {
+            echo "::error::deltares_manual.cls was fetched but manual.pdf was not produced — the real deltares_manual build broke on ubuntu-latest (see issue #26 for the class of failure)."
+            ls -la "$dir" || true
             exit 1
           }
           echo "::notice::Real deltares_manual compiled on ubuntu-latest — regression guard green."
