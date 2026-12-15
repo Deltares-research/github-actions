@@ -1,0 +1,77 @@
+name: release/latex-manual - regression guard
+
+# Regression guard for actions/release/latex-manual.
+#
+# Unlike test.release-latex-manual.unit.yml (whose e2e tier compiles an
+# `article`-class fixture and never touches the Deltares class), this builds a
+# REAL \documentclass{deltares_manual} document via the action's own
+# get-tex-template path, using the real LATEX_TEMPLATE_TOKEN. It exists to catch
+# a GitHub-runner TeX Live bump — or a template regression — that breaks a real
+# manual build before consumers hit it (issue #26). Expected GREEN; it turns red
+# the day such a build breaks again.
+#
+# It lives in its own workflow (not as a job in the unit workflow) so its PDF
+# artifact runs in a separate workflow run and never collides with the unit
+# workflow's 'LaTeX-Documentation' artifact — the action uploads that name
+# unconditionally and it is not parameterizable by design.
+#
+# Runs weekly (schedule, to track runner image bumps independent of repo
+# changes), on workflow_dispatch, and on a PR only when the action, this
+# workflow, or the fixture changed (the pull_request paths filter). Needs the
+# real token, which is absent on fork PRs; there the job no-ops green.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1'  # Mondays 06:00 UTC
+  pull_request:
+    paths:
+      - 'actions/release/latex-manual/**'
+      - 'tests/data/release-latex-manual/deltares-manual/**'
+      - '.github/workflows/test.release-latex-manual.regression-guard.yml'
+
+jobs:
+  real-manual-regression-guard:
+    name: guard — real deltares_manual on ubuntu-latest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check the template token is available
+        id: tok
+        env:
+          LATEX_TEMPLATE_TOKEN: ${{ secrets.LATEX_TEMPLATE_TOKEN }}
+        run: |
+          if [ -n "$LATEX_TEMPLATE_TOKEN" ]; then
+            echo "has=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::LATEX_TEMPLATE_TOKEN not available (e.g. a fork PR) — skipping the real-manual guard."
+          fi
+
+      - name: Stage the real deltares_manual fixture
+        if: steps.tok.outputs.has == 'true'
+        run: |
+          mkdir -p docs/end-user-docs/source
+          cp tests/data/release-latex-manual/deltares-manual/manual.tex docs/end-user-docs/source/manual.tex
+
+      - name: Build the real manual via the action (fetches real styles + compiles)
+        if: steps.tok.outputs.has == 'true'
+        uses: ./actions/release/latex-manual
+        with:
+          tex-files: 'manual'
+          markdown-input-dir: ''   # skip markdown->latex; this guard only compiles
+          latex-template-token: ${{ secrets.LATEX_TEMPLATE_TOKEN }}
+          upload-to-release: 'false'
+
+      - name: Verify the manual PDF was produced
+        if: steps.tok.outputs.has == 'true'
+        run: |
+          # The PDF only exists if the real deltares_manual class compiled
+          # cleanly on this runner's TeX Live — the whole point of the guard.
+          test -f docs/end-user-docs/source/manual.pdf || {
+            echo "::error::manual.pdf not produced — the real deltares_manual build broke on ubuntu-latest (see issue #26 for the class of failure)."
+            ls -la docs/end-user-docs/source || true
+            exit 1
+          }
+          echo "::notice::Real deltares_manual compiled on ubuntu-latest — regression guard green."
