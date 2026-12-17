@@ -62,7 +62,7 @@ inputs:
     required: false
     default: ''
   output-dir:
-    description: 'Directory the bundle is written to. It is DELETED before each build, so it must be a relative subdirectory of the workspace that holds nothing else you need (no "", ".", "..", absolute paths). PyInstaller scratch files go to the runner temp directory. Example: "build", "dist/exe".'
+    description: 'Directory the bundle is written to. It is DELETED before each build, so it must be a relative subdirectory of the workspace that holds nothing else you need (no "", ".", "..", absolute paths, .git or directories with git-tracked files). PyInstaller scratch files go to the runner temp directory. Example: "build", "dist/exe".'
     required: false
     default: 'build'
   smoke-test:
@@ -158,10 +158,20 @@ runs:
           if [[ "$segment" == ".." ]]; then
             fail "output-dir must not contain '..' (got '$OUTPUT_DIR')"
           fi
+          if [[ "${segment,,}" == ".git" ]]; then
+            fail "output-dir must not be or be inside .git (got '$OUTPUT_DIR')"
+          fi
           if [[ -n "$segment" && "$segment" != "." ]]; then has_real_segment=true; fi
         done
         if [[ "$has_real_segment" != true ]]; then
           fail "output-dir must name a subdirectory; it is deleted before each build (got '$OUTPUT_DIR')"
+        fi
+        # icase: Windows paths are case-insensitive, so "SRC" deletes "src".
+        if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+          tracked="$(git ls-files -- ":(icase)$OUTPUT_DIR")" || fail "could not check whether output-dir contains tracked files (got '$OUTPUT_DIR')"
+          if [[ -n "$tracked" ]]; then
+            fail "output-dir contains files tracked by git and would be deleted; choose a directory that only holds build output (got '$OUTPUT_DIR')"
+          fi
         fi
 
     # Python environment setup — delegated to actions/python-setup/<pm>

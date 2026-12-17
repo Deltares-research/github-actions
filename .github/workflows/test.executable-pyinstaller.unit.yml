@@ -323,23 +323,53 @@ jobs:
           entry-point: src/hello_app/cli.py
           output-dir: C:/Windows/Temp/out
 
+      - name: Track a source directory
+        shell: bash
+        run: |
+          cp -r tests/data/pyinstaller/app/src ./src
+          git add src
+
+      - name: Tracked directory
+        id: tracked
+        continue-on-error: true
+        uses: ./actions/executable/pyinstaller
+        with:
+          name: hello
+          entry-point: src/hello_app/cli.py
+          output-dir: src
+
+      - name: Git directory
+        id: gitdir
+        continue-on-error: true
+        uses: ./actions/executable/pyinstaller
+        with:
+          name: hello
+          entry-point: src/hello_app/cli.py
+          output-dir: .git
+
       - name: Assert each was refused for output-dir and nothing was deleted
         shell: bash
         env:
           ROOT: ${{ steps.root.outputs.validation-error }}
           PARENT: ${{ steps.parent.outputs.validation-error }}
           ABSOLUTE: ${{ steps.absolute.outputs.validation-error }}
+          TRACKED: ${{ steps.tracked.outputs.validation-error }}
+          GITDIR: ${{ steps.gitdir.outputs.validation-error }}
+          TRACKED_OUTCOME: ${{ steps.tracked.outcome }}
+          GITDIR_OUTCOME: ${{ steps.gitdir.outcome }}
           ROOT_OUTCOME: ${{ steps.root.outcome }}
           PARENT_OUTCOME: ${{ steps.parent.outcome }}
           ABSOLUTE_OUTCOME: ${{ steps.absolute.outcome }}
         run: |
-          for outcome in "$ROOT_OUTCOME" "$PARENT_OUTCOME" "$ABSOLUTE_OUTCOME"; do
+          for outcome in "$ROOT_OUTCOME" "$PARENT_OUTCOME" "$ABSOLUTE_OUTCOME" "$TRACKED_OUTCOME" "$GITDIR_OUTCOME"; do
             [[ "$outcome" == "failure" ]] || { echo "::error::Expected failure, outcome was $outcome"; exit 1; }
           done
           [[ "$ROOT" == *"must name a subdirectory"* ]] || { echo "::error::root: '$ROOT'"; exit 1; }
           [[ "$PARENT" == *"must not contain '..'"* ]] || { echo "::error::parent: '$PARENT'"; exit 1; }
           [[ "$ABSOLUTE" == *"must be a relative path"* ]] || { echo "::error::absolute: '$ABSOLUTE'"; exit 1; }
-          [[ -f sentinel.txt && -d tests ]] || { echo "::error::workspace content was deleted"; exit 1; }
+          [[ "$TRACKED" == *"tracked by git"* ]] || { echo "::error::tracked: '$TRACKED'"; exit 1; }
+          [[ "$GITDIR" == *"inside .git"* ]] || { echo "::error::gitdir: '$GITDIR'"; exit 1; }
+          [[ -f sentinel.txt && -d tests && -f src/hello_app/cli.py && -d .git ]] || { echo "::error::workspace content was deleted"; exit 1; }
           echo "All unsafe output-dir values were refused"
 
   fails-when-spec-would-be-overwritten:
