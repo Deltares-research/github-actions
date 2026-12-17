@@ -105,9 +105,9 @@ assert_registry() {
 
 # Newest vX.Y.Z tag for a namespace, or empty when the action has no release yet.
 #
-# Only bare X.Y.Z is matched, which deliberately excludes both the floating major
-# tag (<ns>/v1, force-pushed and so not a stable thing to advertise) and
-# prereleases (<ns>/v1.0.0b1) -- the table advertises the newest stable release.
+# Only bare X.Y.Z is matched, which deliberately excludes prereleases
+# (<ns>/v1.0.0b1) and anything that is not a full version (e.g. <ns>/v1) -- the
+# table advertises the newest stable release.
 #
 # `|| true` on the pipeline is load-bearing: with `pipefail`, a non-matching grep
 # fails the whole pipeline, and under `set -e` that would abort the script on the
@@ -199,10 +199,8 @@ require_markers() {
 # Splice the freshly built table between the markers, leaving everything else
 # (prose, footnotes, pin example) untouched.
 #
-# Read/write are deliberately asymmetric: CR is stripped from every line so a CRLF
-# working tree does not read as "every line changed", which means output is always
-# LF. With core.autocrlf git normalizes to LF on commit anyway, so this only
-# affects the working copy.
+# CR is stripped from every line so the markers match in a CRLF working tree; the
+# output is LF, and write_readme restores CRLF when the README used it.
 render_readme() {
   awk -v begin="$BEGIN_MARKER" -v end="$END_MARKER" -v tf="$TABLE_FILE" '
     { sub(/\r$/, "") }                 # tolerate a CRLF working tree (Windows)
@@ -210,6 +208,15 @@ render_readme() {
     $0 == end   { print; skip=0; next }
     !skip       { print }
   ' "$README"
+}
+
+# Write the rendered README back with the line endings it already had.
+write_readme() {
+  if [ "$(tr -dc '\r' < "$README" | wc -c)" -gt 0 ]; then
+    awk '{ sub(/\r$/, ""); printf "%s\r\n", $0 }' "$EXPECTED" > "$README"
+  else
+    cp "$EXPECTED" "$README"
+  fi
 }
 
 # Compare ignoring line endings, so a CRLF checkout does not read as "every line
@@ -238,7 +245,7 @@ main() {
       if same_ignoring_eol "$EXPECTED" "$README"; then
         echo "README.md already up to date."
       else
-        cp "$EXPECTED" "$README"
+        write_readme
         echo "README.md releases table updated."
       fi
       ;;

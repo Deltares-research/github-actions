@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The script reads `git tag -l` / `git rev-list`; a shallow checkout has
           # no tags and would render an empty table.
@@ -132,6 +132,18 @@ jobs:
           git diff --quiet -- README.md || { echo "::error::--write did not restore the table"; exit 1; }
           bash "$SCRIPT" --check
           echo "[OK] --write repairs drift"
+
+      - name: --write keeps CRLF line endings
+        run: |
+          sed -i '/BEGIN GENERATED: latest-releases/,/END GENERATED: latest-releases/ s/`[0-9a-f]\{40\}`/`0000000000000000000000000000000000000000`/' README.md
+          # CRs go in last: some sed builds (Git Bash) strip them on read.
+          sed -i 's/$/\r/' README.md
+          bash "$SCRIPT" --write
+          lines=$(wc -l < README.md)
+          crs=$(tr -dc '\r' < README.md | wc -c)
+          git checkout -- README.md
+          [ "$crs" -eq "$lines" ] || { echo "::error::expected $lines CRLF lines, got $crs"; exit 1; }
+          echo "[OK] --write preserves CRLF"
 
       - name: duplicate markers are rejected
         run: |
