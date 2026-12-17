@@ -62,7 +62,8 @@ Examples:
 
 - **[test.releases-table.unit.yml](test.releases-table.unit.yml)**: unit tests for
   **[scripts/generate-releases-table.sh](scripts/generate-releases-table.sh)**
-  - `--check` is green when fresh; `--print` matches the committed block
+  - `--check` is green on a freshly generated table; `--print` matches what `--write` produces
+  - the suite generates its own baseline, so a README that is stale relative to the live tags does not fail it
   - a wrong pinned **SHA** is caught with an actionable diff (tag-independent, so a release cannot make the suite
     red or, worse, silently vacuous)
   - an action with no tags renders `_unreleased_` rather than aborting

@@ -7,8 +7,14 @@ name: releases-table - unit
 # empty log, and a check that could never go green on a tag push. Assertions, not
 # inspection, are what caught those -- so they live here.
 #
-# The checkout is disposable, so tests mutate README/actions in place and restore
-# with `git checkout --`.
+# These test the script only. Whether the committed README matches the live tags is
+# deliberately not asserted here: that changes the moment a tag is pushed and would
+# turn unrelated pushes red. update.releases-table.yml refreshes the table and
+# ci.releases-table.yml checks it.
+#
+# The checkout is disposable: the first step commits a freshly generated table as
+# the baseline, and tests mutate README/actions in place and restore with
+# `git checkout --`.
 
 on:
   pull_request:
@@ -37,12 +43,19 @@ jobs:
           # no tags and would render an empty table.
           fetch-depth: 0
 
-      - name: --check exits 0 when the table matches the tags
+      - name: Use a freshly generated table as the baseline
+        run: |
+          bash "$SCRIPT" --write
+          git diff --quiet -- README.md || \
+            git -c user.name=test -c user.email=test@example.invalid -c commit.gpgsign=false \
+              commit -q -m "test baseline" -- README.md
+
+      - name: --check exits 0 on a freshly generated table
         run: |
           bash "$SCRIPT" --check
           echo "[OK] happy path green"
 
-      - name: --print output matches the table committed in README
+      - name: --print output matches what --write puts in README
         run: |
           bash "$SCRIPT" --print > /tmp/printed.md
           # Extract the committed table from between the markers.
