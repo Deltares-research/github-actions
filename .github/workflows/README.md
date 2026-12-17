@@ -52,11 +52,13 @@ Examples:
 
 - **[ci.releases-table.yml](ci.releases-table.yml)**: asserts the README "Latest releases" table still matches the
   git tags, via `scripts/generate-releases-table.sh --check`. **Manual only** (`gh workflow run
-  ci.releases-table.yml`) — run it after a release, or before pointing a consumer at a SHA. Refreshing the table
-  is a step of the release procedure (see [docs/versioning.md](../../docs/versioning.md)); that procedure, not
-  this job, is what keeps the table honest, so nothing fires automatically if the step is skipped.
-  It is deliberately not triggered on tag pushes either: the table records the commit a tag resolves to, so the
-  tagged commit can never contain its own row and such a run could never be green.
+  ci.releases-table.yml`) — run it before pointing a consumer at a SHA. It is deliberately not triggered on tag
+  pushes: the table records the commit a tag resolves to, so the tagged commit can never contain its own row and
+  such a check could never be green.
+
+- **[update.releases-table.yml](update.releases-table.yml)**: on a `<namespace>/vX.Y.Z` tag push (or manual
+  dispatch), runs `scripts/generate-releases-table.sh --write` against `main` and opens a pull request if the table
+  changed. PRs opened with `GITHUB_TOKEN` do not start other workflows.
 
 - **[test.releases-table.unit.yml](test.releases-table.unit.yml)**: unit tests for
   **[scripts/generate-releases-table.sh](scripts/generate-releases-table.sh)**
@@ -66,7 +68,7 @@ Examples:
   - an action with no tags renders `_unreleased_` rather than aborting
   - the registry is **derived** from `docs/versioning.md`, proven by editing it and watching the table follow
   - an action on disk with no registry row fails the run instead of being silently omitted
-  - `--write` is idempotent and repairs drift
+  - `--write` is idempotent, repairs drift, and keeps CRLF line endings
   - duplicate, inverted, missing, and **indented** markers all exit 2 (the last is a regression test: a marker
     validated as a substring but spliced on an exact line made `--check` a silent no-op)
 

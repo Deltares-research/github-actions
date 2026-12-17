@@ -131,14 +131,17 @@ See [docs/versioning.md](docs/versioning.md) for the full guide, including the r
    git push origin uv/v1.1.0
    ```
 
-4. Refresh the [Latest releases](#latest-releases) table, which is generated from the tags and is now a
-   release behind. Do this on `main` right after pushing the tag — consumers pin the SHAs from that table,
-   and nothing else will catch a stale row:
+4. Merge the pull request that refreshes the [Latest releases](#latest-releases) table. Pushing the tag
+   triggers `releases-table - update`, which opens it. If no PR appears, run
+   `gh workflow run update.releases-table.yml`, or regenerate the table by hand on a branch and open the PR
+   yourself:
 
    ```bash
+   git switch -c docs/releases-table-uv-v1.1.0 origin/main
    .github/workflows/scripts/generate-releases-table.sh --write
    git commit -am "docs(readme): refresh releases table for uv/v1.1.0"
-   git push origin main
+   git push -u origin docs/releases-table-uv-v1.1.0
+   gh pr create --fill
    ```
 
 5. For a breaking change, cut a new major tag (`uv/v2.0.0`); never move or delete an existing tag.
