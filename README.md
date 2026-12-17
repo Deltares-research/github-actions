@@ -23,6 +23,14 @@ Stand-alone composite action for deploying MkDocs documentation with `mike` vers
 
 [📖 Full Documentation](actions/mkdocs-deploy/README.md)
 
+### 🏗️ Executable Build (`actions/executable/pyinstaller/`)
+Stand-alone composite action that builds a Windows executable with PyInstaller (onedir/onefile or a `.spec` file),
+optionally zips it and uploads it as an artifact. Supports uv, poetry, pixi. Windows runners only.
+
+- **`actions/executable/pyinstaller`** — Setup Python (via `actions/python-setup/<pm>`) and build the executable
+
+[📖 Full Documentation](actions/executable/pyinstaller/README.md)
+
 ### 📄 LaTeX Documentation (`actions/release/latex-manual/`)
 Self-contained pipeline for building Deltares LaTeX/PDF manuals via the [`ddocs`](https://github.com/Deltares-research/doc_utils)
 CLI. Installs its own Python + ddocs (pandoc bundled), fetches the Deltares LaTeX styles from the internal
@@ -62,15 +70,16 @@ steps:
 
 ### Namespace registry
 
-| Action                         | Namespace        |
-|--------------------------------|------------------|
-| `actions/python-setup/pip`     | `pip`            |
-| `actions/python-setup/uv`      | `uv`             |
-| `actions/python-setup/poetry`  | `poetry`         |
-| `actions/python-setup/pixi`    | `pixi`           |
-| `actions/mkdocs-deploy`        | `mkdocs-deploy`  |
-| `actions/release/github`       | `github-release` |
-| `actions/release/latex-manual` | `latex`          |
+| Action                           | Namespace        |
+|----------------------------------|------------------|
+| `actions/python-setup/pip`       | `pip`            |
+| `actions/python-setup/uv`        | `uv`             |
+| `actions/python-setup/poetry`    | `poetry`         |
+| `actions/python-setup/pixi`      | `pixi`           |
+| `actions/mkdocs-deploy`          | `mkdocs-deploy`  |
+| `actions/executable/pyinstaller` | `pyinstaller`    |
+| `actions/release/github`         | `github-release` |
+| `actions/release/latex-manual`   | `latex`          |
 
 ### Latest releases
 
@@ -80,15 +89,16 @@ scanners (e.g. StepSecurity Harden-Runner, OpenSSF Scorecard) flag floating tags
 40-character SHA. This repo publishes **immutable tags only** — there are no floating major tags to track.
 
 <!-- BEGIN GENERATED: latest-releases -->
-| Action                         | Latest version          | Commit SHA (pin this)                      |
-|--------------------------------|-------------------------|--------------------------------------------|
-| `actions/python-setup/pip`     | `pip/v1.1.1`            | `35542e0d629396ac64162d8a5df6110484009147` |
-| `actions/python-setup/uv`      | `uv/v1.1.1`             | `35542e0d629396ac64162d8a5df6110484009147` |
-| `actions/python-setup/poetry`  | `poetry/v1.1.2`         | `35542e0d629396ac64162d8a5df6110484009147` |
-| `actions/python-setup/pixi`    | `pixi/v1.1.1`           | `35542e0d629396ac64162d8a5df6110484009147` |
-| `actions/mkdocs-deploy`        | `mkdocs-deploy/v1.1.1`  | `2362f622737db2d19ef48f8bc972a1cb268166b5` |
-| `actions/release/github`       | `github-release/v1.3.0` | `0bf295ed9f127ae572f17db1084ed8e431e0b0c2` |
-| `actions/release/latex-manual` | `latex/v1.0.2`          | `2362f622737db2d19ef48f8bc972a1cb268166b5` |
+| Action                           | Latest version          | Commit SHA (pin this)                      |
+|----------------------------------|-------------------------|--------------------------------------------|
+| `actions/python-setup/pip`       | `pip/v1.1.1`            | `35542e0d629396ac64162d8a5df6110484009147` |
+| `actions/python-setup/uv`        | `uv/v1.1.1`             | `35542e0d629396ac64162d8a5df6110484009147` |
+| `actions/python-setup/poetry`    | `poetry/v1.1.2`         | `35542e0d629396ac64162d8a5df6110484009147` |
+| `actions/python-setup/pixi`      | `pixi/v1.1.1`           | `35542e0d629396ac64162d8a5df6110484009147` |
+| `actions/mkdocs-deploy`          | `mkdocs-deploy/v1.1.1`  | `2362f622737db2d19ef48f8bc972a1cb268166b5` |
+| `actions/executable/pyinstaller` | _unreleased_            | -                                          |
+| `actions/release/github`         | `github-release/v1.3.0` | `0bf295ed9f127ae572f17db1084ed8e431e0b0c2` |
+| `actions/release/latex-manual`   | `latex/v1.0.2`          | `2362f622737db2d19ef48f8bc972a1cb268166b5` |
 <!-- END GENERATED: latest-releases -->
 
 <!-- Regenerate this table with: .github/workflows/scripts/generate-releases-table.sh --write -->
