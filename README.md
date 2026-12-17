@@ -89,15 +89,16 @@ scanners (e.g. StepSecurity Harden-Runner, OpenSSF Scorecard) flag floating tags
 40-character SHA. This repo publishes **immutable tags only** — there are no floating major tags to track.
 
 <!-- BEGIN GENERATED: latest-releases -->
-| Action                         | Latest version          | Commit SHA (pin this)                      |
-|--------------------------------|-------------------------|--------------------------------------------|
-| `actions/python-setup/pip`     | `pip/v1.1.1`            | `35542e0d629396ac64162d8a5df6110484009147` |
-| `actions/python-setup/uv`      | `uv/v1.1.1`             | `35542e0d629396ac64162d8a5df6110484009147` |
-| `actions/python-setup/poetry`  | `poetry/v1.1.2`         | `35542e0d629396ac64162d8a5df6110484009147` |
-| `actions/python-setup/pixi`    | `pixi/v1.1.1`           | `35542e0d629396ac64162d8a5df6110484009147` |
-| `actions/mkdocs-deploy`        | `mkdocs-deploy/v1.1.1`  | `2362f622737db2d19ef48f8bc972a1cb268166b5` |
-| `actions/release/github`       | `github-release/v1.3.0` | `0bf295ed9f127ae572f17db1084ed8e431e0b0c2` |
-| `actions/release/latex-manual` | `latex/v1.0.2`          | `2362f622737db2d19ef48f8bc972a1cb268166b5` |
+| Action                           | Latest version          | Commit SHA (pin this)                      |
+|----------------------------------|-------------------------|--------------------------------------------|
+| `actions/python-setup/pip`       | `pip/v1.1.1`            | `35542e0d629396ac64162d8a5df6110484009147` |
+| `actions/python-setup/uv`        | `uv/v1.1.1`             | `35542e0d629396ac64162d8a5df6110484009147` |
+| `actions/python-setup/poetry`    | `poetry/v1.1.2`         | `35542e0d629396ac64162d8a5df6110484009147` |
+| `actions/python-setup/pixi`      | `pixi/v1.1.1`           | `35542e0d629396ac64162d8a5df6110484009147` |
+| `actions/mkdocs-deploy`          | `mkdocs-deploy/v1.1.1`  | `2362f622737db2d19ef48f8bc972a1cb268166b5` |
+| `actions/executable/pyinstaller` | _unreleased_            | -                                          |
+| `actions/release/github`         | `github-release/v1.3.0` | `0bf295ed9f127ae572f17db1084ed8e431e0b0c2` |
+| `actions/release/latex-manual`   | `latex/v1.0.2`          | `2362f622737db2d19ef48f8bc972a1cb268166b5` |
 <!-- END GENERATED: latest-releases -->
 
 <!-- Regenerate this table with: .github/workflows/scripts/generate-releases-table.sh --write -->
