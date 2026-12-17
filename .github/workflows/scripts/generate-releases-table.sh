@@ -176,8 +176,8 @@ build_table() {
 # would commit the damage.
 require_markers() {
   local begin_count end_count begin_line end_line
-  begin_count=$(grep -cxF "$BEGIN_MARKER" "$README" || true)
-  end_count=$(grep -cxF "$END_MARKER" "$README" || true)
+  begin_count=$(tr -d '\r' < "$README" | grep -cxF "$BEGIN_MARKER" || true)
+  end_count=$(tr -d '\r' < "$README" | grep -cxF "$END_MARKER" || true)
 
   if [ "$begin_count" -ne 1 ] || [ "$end_count" -ne 1 ]; then
     echo "error: README.md must contain exactly one of each generated-block marker," >&2
@@ -187,8 +187,8 @@ require_markers() {
     exit 2
   fi
 
-  begin_line=$(grep -nxF "$BEGIN_MARKER" "$README" | cut -d: -f1)
-  end_line=$(grep -nxF "$END_MARKER" "$README" | cut -d: -f1)
+  begin_line=$(tr -d '\r' < "$README" | grep -nxF "$BEGIN_MARKER" | cut -d: -f1)
+  end_line=$(tr -d '\r' < "$README" | grep -nxF "$END_MARKER" | cut -d: -f1)
   if [ "$begin_line" -ge "$end_line" ]; then
     echo "error: the BEGIN marker must precede the END marker in README.md" >&2
     echo "  BEGIN at line $begin_line, END at line $end_line" >&2
