@@ -3,9 +3,11 @@ description: 'Complete automated release workflow for Python packages with versi
 
 inputs:
   release-branch:
-    description: 'Branch to create release from'
+    description: 'Deprecated and ignored. The checked-out branch is the release branch.'
     required: false
-    default: 'main'
+    deprecationMessage: >-
+      release-branch is ignored and will be removed in github-release/v1.8.0. Delete it, and set `ref:`
+      on actions/checkout to choose the branch to release.
   increment:
     description: |
       Version increment type used by commitizen for semantic versioning. Required.

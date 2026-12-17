@@ -88,6 +88,7 @@ commit SHA, or the exact `<namespace>/vX.Y.Z` tag, when consuming these actions 
 scanners (e.g. StepSecurity Harden-Runner, OpenSSF Scorecard) flag floating tags and require an immutable
 40-character SHA. This repo publishes **immutable tags only** — there are no floating major tags to track.
 
+<!-- BEGIN GENERATED: latest-releases -->
 | Action                         | Latest version          | Commit SHA (pin this)                      |
 |--------------------------------|-------------------------|--------------------------------------------|
 | `actions/python-setup/pip`     | `pip/v1.1.1`            | `35542e0d629396ac64162d8a5df6110484009147` |
@@ -95,18 +96,21 @@ scanners (e.g. StepSecurity Harden-Runner, OpenSSF Scorecard) flag floating tags
 | `actions/python-setup/poetry`  | `poetry/v1.1.2`         | `35542e0d629396ac64162d8a5df6110484009147` |
 | `actions/python-setup/pixi`    | `pixi/v1.1.1`           | `35542e0d629396ac64162d8a5df6110484009147` |
 | `actions/mkdocs-deploy`        | `mkdocs-deploy/v1.1.1`  | `2362f622737db2d19ef48f8bc972a1cb268166b5` |
-| `actions/release/github`       | `github-release/v1.2.1` | `2362f622737db2d19ef48f8bc972a1cb268166b5` |
+| `actions/release/github`       | `github-release/v1.3.0` | `0bf295ed9f127ae572f17db1084ed8e431e0b0c2` |
 | `actions/release/latex-manual` | `latex/v1.0.2`          | `2362f622737db2d19ef48f8bc972a1cb268166b5` |
+<!-- END GENERATED: latest-releases -->
+
+<!-- Regenerate this table with: .github/workflows/scripts/generate-releases-table.sh --write -->
+<!-- CI checks it with: .github/workflows/scripts/generate-releases-table.sh --check -->
 
 Pin in a consumer workflow by appending the SHA and keeping the version in a trailing comment:
 
 ```yaml
-- uses: Deltares-research/github-actions/actions/release/github@2362f622737db2d19ef48f8bc972a1cb268166b5 # github-release/v1.2.1
+- uses: Deltares-research/github-actions/actions/release/github@0bf295ed9f127ae572f17db1084ed8e431e0b0c2 # github-release/v1.3.0
 ```
 
 > Legacy duplicate tags from early tagging also exist (`python-setup/<pm>/*`, `release/github/*`). Prefer the
-> short namespaces in the table above. To regenerate this table, resolve each namespace's newest
-> `vX.Y.Z` tag with `git rev-list -n 1 <tag>`.
+> namespaces in the table above.
 
 ### Reference patterns
 
@@ -136,6 +140,19 @@ See [docs/versioning.md](docs/versioning.md) for the full guide, including the r
    git push origin uv/v1.1.0
    ```
 
-4. For a breaking change, cut a new major tag (`uv/v2.0.0`); never move or delete an existing tag.
+4. Merge the pull request that refreshes the [Latest releases](#latest-releases) table. Pushing the tag
+   triggers `releases-table - update`, which opens it. If no PR appears, run
+   `gh workflow run update.releases-table.yml`, or regenerate the table by hand on a branch and open the PR
+   yourself:
+
+   ```bash
+   git switch -c docs/releases-table-uv-v1.1.0 origin/main
+   .github/workflows/scripts/generate-releases-table.sh --write
+   git commit -am "docs(readme): refresh releases table for uv/v1.1.0"
+   git push -u origin docs/releases-table-uv-v1.1.0
+   gh pr create --fill
+   ```
+
+5. For a breaking change, cut a new major tag (`uv/v2.0.0`); never move or delete an existing tag.
 
 See [docs/versioning.md](docs/versioning.md) for the complete release procedure.
