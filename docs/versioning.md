@@ -129,7 +129,31 @@ git tag -a pip/v2.0.0 --no-gpg-sign -m "Release pip v2.0.0: remove deprecated in
 git push origin pip/v2.0.0
 ```
 
-### 3. Create the GitHub Release
+### 3. Refresh the README releases table
+
+The **Latest releases** table in `README.md` is generated from the tags, so the tag you just pushed makes it a
+release out of date. Pushing the tag triggers the `releases-table - update` workflow, which regenerates the table
+and opens a pull request against `main`. **Review and merge that PR** — consumers pin the commit SHAs from the
+table, so a stale row sends them to an old ref.
+
+If no PR appears (GitHub sends no event when more than three tags are pushed at once), run the workflow by hand
+with `gh workflow run update.releases-table.yml`, or regenerate the table on a branch and open the PR yourself:
+
+```bash
+git switch -c docs/releases-table-pip-v1.0.1 origin/main
+.github/workflows/scripts/generate-releases-table.sh --write
+git commit -am "docs(readme): refresh releases table for pip/v1.0.1"
+git push -u origin docs/releases-table-pip-v1.0.1
+gh pr create --fill
+```
+
+To verify the table without changing anything, run `generate-releases-table.sh --check` locally or
+`gh workflow run ci.releases-table.yml`.
+
+Note the table can never be current *within* the tagged commit itself: the tag has to exist before the SHA it
+resolves to is known, so the refresh necessarily lands in a later commit.
+
+### 4. Create the GitHub Release
 
 **With GitHub CLI:**
 

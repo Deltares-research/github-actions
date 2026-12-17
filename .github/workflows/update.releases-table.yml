@@ -1,0 +1,64 @@
+name: releases-table - update
+
+# Opens a pull request that refreshes README.md's "Latest releases" table after a
+# release tag is pushed. The table records the commit a tag resolves to, so it can
+# only be updated in a commit that comes after the tag.
+#
+# GitHub sends no event when more than three tags are pushed at once; use
+# workflow_dispatch in that case.
+#
+# The branch is named after the content of the regenerated README: several tags
+# that lead to the same table share one PR, and nothing is ever force-pushed.
+
+on:
+  push:
+    tags:
+      - '*/v*.*.*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: releases-table-update
+
+jobs:
+  update:
+    name: open a PR when the table is stale
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main with tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Regenerate the table and open a PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash .github/workflows/scripts/generate-releases-table.sh --write
+          if git diff --quiet -- README.md; then
+            echo "Releases table already up to date; nothing to do."
+            exit 0
+          fi
+
+          branch="automation/releases-table-$(git hash-object README.md | cut -c1-12)"
+          remote_ref=$(git ls-remote --heads origin "refs/heads/$branch")
+          if [ -z "$remote_ref" ]; then
+            git switch -c "$branch"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "docs(readme): refresh the releases table" -- README.md
+            git push origin "$branch"
+          fi
+
+          open_prs=$(gh pr list --head "$branch" --state open --json number --jq length)
+          if [ "$open_prs" != "0" ]; then
+            echo "A pull request for $branch is already open."
+            exit 0
+          fi
+          gh pr create --base main --head "$branch" \
+            --title "docs(readme): refresh the releases table" \
+            --body "Regenerated from the release tags with \`.github/workflows/scripts/generate-releases-table.sh --write\`."
